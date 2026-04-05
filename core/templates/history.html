@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="fw-bold mb-4">Your Report History</h2>
+<div class="row g-4">
+  {% for report in reports %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-body p-4 position-relative">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge border bg-light text-secondary rounded-pill">{{ report.created_at|date:"M d, Y" }}</span>
+          <div class="fw-bolder fs-4" style="color: {% if report.readiness_score >= 80 %}#10b981{% elif report.readiness_score >= 50 %}#f59e0b{% else %}#ef4444{% endif %}">
+            {{ report.readiness_score|floatformat:0 }}%
+          </div>
+        </div>
+        <h5 class="fw-bold text-dark">{{ report.target_role }}</h5>
+        <div class="text-muted small mb-4 mt-2 text-truncate" style="max-height: 40px; overflow:hidden;">
+          {{ report.brutal_truth }}
+        </div>
+        <a href="{% url 'report_detail' report.pk %}" class="btn btn-outline-primary w-100 rounded-pill fw-bold pt-2 pb-2">View Full Report</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5">
+    <p class="text-muted fs-5">No reports yet. Sync your data and generate a report!</p>
+    <a href="{% url 'sync' %}" class="btn btn-primary rounded-pill px-4 mt-2">Go to Dashboard</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

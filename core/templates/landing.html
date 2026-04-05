@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row align-items-center mb-5 mt-4">
+  <div class="col-lg-6 mb-4">
+    <h1 class="display-4 fw-bolder mb-3" style="letter-spacing: -1px; color:#1e293b;">
+      Don't let <span style="color:#6366f1;">generic bots</span> write your resume.
+    </h1>
+    <p class="lead text-muted mb-4 fs-4">
+      SkillSync analyzes your <b>actual GitHub code</b> and <b>LinkedIn data</b> to produce personalized career gap analysis and roadmap. A brutally honest technical mentor, for free.
+    </p>
+    <div class="d-flex gap-3">
+      <a href="{% url 'register' %}" class="btn btn-primary btn-lg rounded-pill px-5 shadow">Start Free</a>
+      <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-5">Login</a>
+    </div>
+  </div>
+  <div class="col-lg-6 text-center">
+    <!-- Inline mockup design for visual appeal -->
+    <div class="bg-white p-4 rounded-4 shadow-lg border text-start position-relative" style="transform: rotate(2deg);">
+      <div class="d-flex align-items-center mb-3">
+        <div class="fs-1 fw-bold text-success me-3">78</div>
+        <div>
+          <h5 class="mb-0">Readiness Score</h5>
+          <small class="text-muted">Full Stack Developer</small>
+        </div>
+      </div>
+      <p class="text-secondary small">⚡ Brutal truth: "Your GitHub shows lots of small clones, but zero evidence of deep backend logic. You need a production-grade database project before applying to Stripe..."</p>
+      <div class="progress mb-2" style="height:6px;"><div class="progress-bar bg-primary" style="width: 78%"></div></div>
+    </div>
+    <div class="bg-white p-3 rounded-4 shadow border text-start position-absolute" style="top:50%; right:5%; transform: rotate(-3deg); z-index:-1; opacity:0.8;">
+      <h6 class="mb-1">Gap Analysis</h6>
+      <small class="text-danger d-block">✖ PostgreSQL (Required 3, Found 0)</small>
+      <small class="text-success d-block">✔ React (Required 4, Found 4)</small>
+    </div>
+  </div>
+</div>
+{% endblock %}
