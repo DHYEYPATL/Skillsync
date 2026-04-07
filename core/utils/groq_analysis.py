@@ -1,7 +1,7 @@
 from groq import Groq
 from django.conf import settings
 from django.utils.timezone import now
-from core.models import GitHubRepo, LinkedInProfile, AnalysisReport
+from core.models import GitHubRepo, LinkedInProfile, AnalysisReport, Resume
 from core.utils.stats import compute_github_stats, compute_linkedin_stats
 from core.utils.role_skills import ROLE_REQUIREMENTS
 import json
@@ -57,10 +57,23 @@ CERTIFICATIONS: {', '.join(li.certifications) or 'None'}
 """
   except LinkedInProfile.DoesNotExist:
     li_context = "LinkedIn data: Not provided"
+
+  # Resume context (PDF upload)
+  resume_context = "Resume/CV: Not uploaded"
+  try:
+    resume = Resume.objects.get(user=user)
+    excerpt = (resume.text or "")[:3000]
+    resume_context = f"""
+RESUME FILE: {resume.file_name} ({resume.page_count} pages)
+RESUME EXCERPT (first 3000 chars):
+{excerpt}
+"""
+  except Resume.DoesNotExist:
+    pass
   
   prompt = f"""You are a brutally honest senior engineering hiring manager at a top-tier tech company (Google/Stripe/Zomato equivalent).
-You have access to a candidate's COMPLETE GitHub history and LinkedIn career data.
-You are evaluating them for: {target_role}
+  You have access to a candidate's COMPLETE GitHub history and LinkedIn career data.
+  You are evaluating them for: {target_role}
 
 REQUIRED SKILLS FOR {target_role} (name: minimum_proficiency_1to5):
 {json.dumps(required_skills, indent=2)}
@@ -73,6 +86,9 @@ Repository details:
 
 === LINKEDIN / CAREER DATA ===
 {li_context}
+
+=== RESUME / CV TEXT ===
+{resume_context}
 
 YOUR TASK: Produce a precise, personalized career analysis.
 RULES:

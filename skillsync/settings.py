@@ -55,10 +55,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'skillsync.wsgi.application'
 
+DB_PATH = os.getenv('DB_PATH', BASE_DIR / 'db_sync.sqlite3')
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db_sync.sqlite3',
+        'NAME': DB_PATH,
     }
 }
 

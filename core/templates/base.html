@@ -19,8 +19,17 @@
     }
     .navbar-brand {
       font-weight: 800;
-      color: #6366f1 !important;
-      letter-spacing: -0.5px;
+      color: #0f172a !important;
+      letter-spacing: -0.4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-mark {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 10px rgba(14, 165, 233, 0.35));
     }
     .btn-primary {
       background-color: #6366f1;
@@ -51,7 +60,20 @@
 <body>
   <nav class="navbar navbar-expand-lg navbar-light py-3 mb-4">
     <div class="container">
-      <a class="navbar-brand" href="/">⚡ SkillSync.ai</a>
+      <a class="navbar-brand" href="/">
+        <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0ea5e9"/>
+              <stop offset="100%" stop-color="#6366f1"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#grad)" />
+          <path d="M18 38c4 6 10 9 16 9 8 0 12-5 12-10 0-10-16-8-16-16 0-3 3-6 8-6 4 0 7 2 9 5" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+          <path d="M22 44c3-4 7-6 12-6" fill="none" stroke="#bfdbfe" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        SkillSync.ai
+      </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
         <span class="navbar-toggler-icon"></span>
       </button>

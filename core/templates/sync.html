@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h2 class="fw-bold m-0">Career Intelligence Hub</h2>
@@ -19,19 +19,21 @@
 </div>
 
 <div class="row mb-5 g-4">
-  <div class="col-md-6">
+  <div class="col-lg-4 col-md-6">
     <div class="card h-100 border-0 shadow-sm" style="background: linear-gradient(145deg, #1e293b, #0f172a); color:white;">
       <div class="card-body p-4 position-relative overflow-hidden">
-        <div class="position-absolute" style="top:-30px; right:-30px; opacity:0.1; font-size:150px;">🐙</div>
+        <div class="position-absolute" style="top:-30px; right:-30px; opacity:0.08; font-size:120px;">GH</div>
         <h4 class="fw-bold d-flex align-items-center gap-2">
           GitHub Sync
           {% if profile.github_synced %}<span class="badge bg-success fs-6 rounded-pill">Synced</span>{% endif %}
         </h4>
-        <p class="text-secondary mt-2 mb-4">We pull your entire public repo history, analyze languages, topics, and code density.</p>
-        
+        <p class="text-secondary mt-2 mb-3">We pull your repo history (with your PAT) and analyze languages, topics, and code density.</p>
         {% if not profile.github_username %}
         <div class="alert alert-warning border-0"><a href="{% url 'setup' %}" class="alert-link text-warning">Set your GitHub username first</a></div>
         {% else %}
+        {% if not profile.github_token %}
+        <div class="alert alert-danger border-0 py-2 small mb-3">Add a GitHub PAT in <a href="{% url 'setup' %}" class="alert-link text-white">Setup</a> to avoid API failures.</div>
+        {% endif %}
         <div class="d-flex align-items-center justify-content-between">
           <div>
             <div class="fs-5 fw-bold">{{ github_repos_count }} Repos</div>
@@ -47,21 +49,46 @@
     </div>
   </div>
 
-  <div class="col-md-6">
+  <div class="col-lg-4 col-md-6">
     <div class="card h-100 border-0 shadow-sm" style="background: linear-gradient(145deg, #0284c7, #0369a1); color:white;">
       <div class="card-body p-4 position-relative overflow-hidden">
-        <div class="position-absolute" style="top:-30px; right:-30px; opacity:0.1; font-size:150px;">💼</div>
+        <div class="position-absolute" style="top:-30px; right:-30px; opacity:0.08; font-size:120px;">IN</div>
         <h4 class="fw-bold d-flex align-items-center gap-2">
           LinkedIn Data
           {% if profile.linkedin_uploaded %}<span class="badge bg-success fs-6 rounded-pill">Uploaded</span>{% endif %}
         </h4>
-        <small class="d-block text-white-50 mt-1 mb-3">Settings & Privacy → Data Privacy → Get a copy of your data → Choose "Profile, Positions, Skills, Education" → Download ZIP</small>
-        
+        <small class="d-block text-white-50 mt-1 mb-3">Settings & Privacy -> Data Privacy -> Get a copy of your data -> Choose "Profile, Positions, Skills, Education" -> Download ZIP</small>
         <form action="{% url 'upload_linkedin' %}" method="post" enctype="multipart/form-data" class="mt-auto">
           {% csrf_token %}
           <div class="input-group">
             <input type="file" name="linkedin_zip" class="form-control border-0" accept=".zip" required>
             <button class="btn btn-light fw-bold px-3" type="submit">Upload ZIP</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 col-md-6">
+    <div class="card h-100 border-0 shadow-sm" style="background: linear-gradient(145deg, #0ea5e9, #2563eb); color:white;">
+      <div class="card-body p-4 position-relative overflow-hidden">
+        <div class="position-absolute" style="top:-30px; right:-30px; opacity:0.08; font-size:120px;">CV</div>
+        <h4 class="fw-bold d-flex align-items-center gap-2">
+          Resume / CV (PDF)
+          {% if profile.resume_uploaded %}<span class="badge bg-success fs-6 rounded-pill">Uploaded</span>{% endif %}
+        </h4>
+        <small class="d-block text-white-50 mt-1 mb-3">Upload your latest PDF resume. We parse it and feed it into the AI analysis.</small>
+        {% if resume %}
+          <div class="mb-3 small text-white-75">
+            <div class="fw-semibold">{{ resume.file_name }}</div>
+            <div>Pages: {{ resume.page_count }} | Updated: {{ resume.uploaded_at|date:"M d, Y H:i" }}</div>
+          </div>
+        {% endif %}
+        <form action="{% url 'upload_resume' %}" method="post" enctype="multipart/form-data" class="mt-auto">
+          {% csrf_token %}
+          <div class="input-group">
+            <input type="file" name="resume_pdf" class="form-control border-0" accept=".pdf" required>
+            <button class="btn btn-light fw-bold px-3" type="submit">Upload PDF</button>
           </div>
         </form>
       </div>
@@ -81,7 +108,7 @@
       <div id="analyze-spinner" class="spinner-border spinner-border-sm position-absolute d-none" style="right: 15px; top: 18px;"></div>
     </button>
     {% if not profile.github_synced %}
-    <small class="d-block mt-2 text-danger">⚠️ Sync GitHub before generating report</small>
+    <small class="d-block mt-2 text-danger">Warning: sync GitHub before generating report</small>
     {% endif %}
   </form>
 </div>

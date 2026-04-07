@@ -10,6 +10,7 @@ urlpatterns = [
     path('sync/', views.sync_page, name='sync'),
     path('sync/github/', views.sync_github, name='sync_github'),
     path('upload/linkedin/', views.upload_linkedin, name='upload_linkedin'),
+    path('upload/resume/', views.upload_resume, name='upload_resume'),
     path('analyze/', views.analyze, name='analyze'),
     path('report/latest/', views.latest_report, name='latest_report'),
     path('report/<int:pk>/', views.report_detail, name='report_detail'),

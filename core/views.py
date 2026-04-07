@@ -3,6 +3,7 @@ import base64
 import zipfile
 import csv
 import requests
+from PyPDF2 import PdfReader
 from datetime import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
@@ -10,9 +11,8 @@ from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.contrib import messages
-from django.conf import settings
 from django.utils.timezone import now
-from core.models import UserProfile, GitHubRepo, LinkedInProfile, AnalysisReport
+from core.models import UserProfile, GitHubRepo, LinkedInProfile, AnalysisReport, Resume
 from core.utils.role_skills import ROLE_REQUIREMENTS
 from core.utils.groq_analysis import run_analysis
 
@@ -56,14 +56,17 @@ def setup(request):
     if request.method == 'POST':
         gh = request.POST.get('github_username')
         role = request.POST.get('target_role')
+        token = (request.POST.get('github_token') or '').strip()
         profile = request.user.userprofile
         profile.github_username = gh
         profile.target_role = role
+        if token:
+            profile.github_token = token
         profile.save()
         return redirect('sync')
     
     from core.models import TARGET_ROLE_CHOICES
-    return render(request, 'setup.html', {'roles': TARGET_ROLE_CHOICES})
+    return render(request, 'setup.html', {'roles': TARGET_ROLE_CHOICES, 'has_token': bool(request.user.userprofile.github_token)})
 
 @login_required
 def sync_page(request):
@@ -71,10 +74,15 @@ def sync_page(request):
         li = LinkedInProfile.objects.get(user=request.user)
     except LinkedInProfile.DoesNotExist:
         li = None
+    try:
+        resume = Resume.objects.get(user=request.user)
+    except Resume.DoesNotExist:
+        resume = None
     
     context = {
         'profile': request.user.userprofile,
         'linkedin': li,
+        'resume': resume,
         'github_repos_count': GitHubRepo.objects.filter(user=request.user).count()
     }
     return render(request, 'sync.html', context)
@@ -84,15 +92,17 @@ def sync_github(request):
     if request.method != 'POST':
         return JsonResponse({'success': False, 'error': 'Invalid method'})
         
-    username = request.user.userprofile.github_username
+    profile = request.user.userprofile
+    username = profile.github_username
     if not username:
         return JsonResponse({'success': False, 'error': 'GitHub username not set in profile. Please go to Setup.'})
         
-    if not settings.GITHUB_TOKEN:
-        return JsonResponse({'success': False, 'error': 'GitHub Token missing in .env file'})
+    token = profile.github_token
+    if not token:
+        return JsonResponse({'success': False, 'error': 'Add a GitHub Personal Access Token in Setup.'})
         
     headers = {
-        'Authorization': f'token {settings.GITHUB_TOKEN}',
+        'Authorization': f'token {token}',
         'Accept': 'application/vnd.github.v3+json'
     }
     
@@ -101,7 +111,7 @@ def sync_github(request):
         resp = requests.get(url, headers=headers, timeout=10)
         
         if resp.status_code == 401:
-            return JsonResponse({'success': False, 'error': 'Invalid GitHub Token. Please check your .env file.'})
+            return JsonResponse({'success': False, 'error': 'Invalid GitHub token. Update it in Setup.'})
         if resp.status_code == 404:
             return JsonResponse({'success': False, 'error': f'GitHub user "{username}" not found'})
         if resp.status_code != 200:
@@ -282,8 +292,44 @@ def upload_linkedin(request):
     except zipfile.BadZipFile:
         messages.error(request, 'Invalid ZIP file. Download fresh from LinkedIn.')
     except Exception as e:
-        messages.error(request, f'Parse error: {str(e)}')
+            messages.error(request, f'Parse error: {str(e)}')
         
+    return redirect('sync')
+
+
+@login_required
+def upload_resume(request):
+    if request.method != 'POST':
+        return redirect('sync')
+        
+    pdf_file = request.FILES.get('resume_pdf')
+    if not pdf_file:
+        messages.error(request, 'Please upload your resume as a PDF file')
+        return redirect('sync')
+    if not pdf_file.name.lower().endswith('.pdf'):
+        messages.error(request, 'Only PDF files are supported for resumes')
+        return redirect('sync')
+
+    try:
+        reader = PdfReader(pdf_file)
+        pages = []
+        for page in reader.pages:
+            pages.append(page.extract_text() or '')
+        text = '\n'.join(pages)[:30000]  # cap to keep prompt size reasonable
+
+        Resume.objects.update_or_create(
+            user=request.user,
+            defaults={
+                'file_name': pdf_file.name,
+                'text': text,
+                'page_count': len(reader.pages),
+            }
+        )
+        request.user.userprofile.resume_uploaded = True
+        request.user.userprofile.save()
+        messages.success(request, f'Resume uploaded - {len(reader.pages)} pages parsed')
+    except Exception as e:
+        messages.error(request, f'Could not read PDF: {str(e)}')
     return redirect('sync')
 
 @login_required

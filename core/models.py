@@ -19,13 +19,15 @@ TARGET_ROLE_CHOICES = [
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='userprofile')
     github_username = models.CharField(max_length=100, blank=True)
+    github_token = models.CharField(max_length=200, blank=True)
     target_role = models.CharField(max_length=50, choices=TARGET_ROLE_CHOICES, default='Full Stack Developer')
     linkedin_uploaded = models.BooleanField(default=False)
+    resume_uploaded = models.BooleanField(default=False)
     github_synced = models.BooleanField(default=False)
     last_analyzed = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
-        return f"{self.user.username} — {self.target_role}"
+        return f"{self.user.username} - {self.target_role}"
 
 
 class GitHubRepo(models.Model):
@@ -65,7 +67,18 @@ class LinkedInProfile(models.Model):
     uploaded_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.full_name} — LinkedIn"
+        return f"{self.full_name} - LinkedIn"
+
+
+class Resume(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='resume')
+    file_name = models.CharField(max_length=255, blank=True)
+    text = models.TextField(blank=True)
+    page_count = models.IntegerField(default=0)
+    uploaded_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.username} - Resume"
 
 
 class AnalysisReport(models.Model):
@@ -89,4 +102,4 @@ class AnalysisReport(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.user.username} — {self.target_role} — {self.readiness_score}%"
+        return f"{self.user.username} - {self.target_role} - {self.readiness_score}%"
